@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { verifySessionToken } from '@/lib/auth'
-import { getAllPosts, writePost } from '@/lib/posts'
+import { getAllPosts, revalidatePublishedPosts, writePost } from '@/lib/posts'
 
 async function requireAuth() {
   const store = await cookies()
@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Липсва slug или заглавие' }, { status: 400 })
   }
   await writePost(slug, rest)
+  revalidatePublishedPosts()
   revalidatePath('/admin/posts')
   return NextResponse.json({ ok: true, slug })
 }

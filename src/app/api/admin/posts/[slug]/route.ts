@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { verifySessionToken } from '@/lib/auth'
-import { getPost, writePost, deletePost } from '@/lib/posts'
+import { getPost, writePost, deletePost, revalidatePublishedPosts } from '@/lib/posts'
 
 async function requireAuth() {
   const store = await cookies()
@@ -36,6 +36,7 @@ export async function PUT(
   const body = await req.json()
   const { slug: _s, ...rest } = body
   await writePost(slug, rest)
+  revalidatePublishedPosts()
   revalidatePath('/admin/posts')
   return NextResponse.json({ ok: true })
 }
@@ -49,6 +50,7 @@ export async function DELETE(
   }
   const { slug } = await params
   await deletePost(slug)
+  revalidatePublishedPosts()
   revalidatePath('/admin/posts')
   return NextResponse.json({ ok: true })
 }

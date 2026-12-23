@@ -1,6 +1,8 @@
+import { cache } from 'react'
+import { revalidateTag, unstable_cache } from 'next/cache'
 import { getDb } from '@/db'
 import { posts } from '@/db/schema'
-import { eq, desc, and } from 'drizzle-orm'
+import { eq, desc } from 'drizzle-orm'
 
 export type PostMeta = {
   slug: string
@@ -15,16 +17,41 @@ export type PostMeta = {
 
 export type Post = PostMeta & { content: string }
 
-// Public readers must never share the admin query that includes drafts.
+// Public pages share one cached snapshot of the published posts, so page views
+// query the database at most once per window instead of on every request.
+// Admin edits expire the snapshot at once through revalidatePublishedPosts();
+// the window only bounds how long a change made outside the admin takes to appear.
+const PUBLISHED_POSTS_TAG = 'published-posts'
+const PUBLISHED_POSTS_REVALIDATE_SECONDS = 3600
+
+type PublishedEntry = { meta: PostMeta; content: string }
+
+const getPublishedSnapshot = unstable_cache(
+  async (): Promise<PublishedEntry[]> => {
+    // Public readers must never share the admin query that includes drafts.
+    const rows = await getDb().select().from(posts).where(eq(posts.published, true)).orderBy(desc(posts.date))
+    return rows.map(row => ({ meta: rowToMeta(row), content: row.content }))
+  },
+  ['published-posts-snapshot'],
+  { tags: [PUBLISHED_POSTS_TAG], revalidate: PUBLISHED_POSTS_REVALIDATE_SECONDS },
+)
+
+// generateMetadata and the page read the snapshot once per request.
+const readPublishedSnapshot = cache(getPublishedSnapshot)
+
 export async function getPublishedPosts(): Promise<PostMeta[]> {
-  const rows = await getDb().select().from(posts).where(eq(posts.published, true)).orderBy(desc(posts.date))
-  return rows.map(rowToMeta)
+  return (await readPublishedSnapshot()).map(entry => entry.meta)
 }
 
 export async function getPublishedPost(slug: string): Promise<Post> {
-  const [row] = await getDb().select().from(posts).where(and(eq(posts.slug, slug), eq(posts.published, true)))
-  if (!row) throw new Error(`Post not found: ${slug}`)
-  return { ...rowToMeta(row), content: row.content }
+  const entry = (await readPublishedSnapshot()).find(({ meta }) => meta.slug === slug)
+  if (!entry) throw new Error(`Post not found: ${slug}`)
+  return { ...entry.meta, content: entry.content }
+}
+
+// Every route that creates, edits or deletes a post must call this after the write.
+export function revalidatePublishedPosts(): void {
+  revalidateTag(PUBLISHED_POSTS_TAG, { expire: 0 })
 }
 
 export async function getAllPosts(): Promise<PostMeta[]> {
