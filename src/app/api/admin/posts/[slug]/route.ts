@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { verifySessionToken } from '@/lib/auth'
 import { getPost, writePost, deletePost } from '@/lib/posts'
+import { JOURNAL_RETIRED, JOURNAL_RETIRED_MESSAGE } from '@/lib/journal-status'
 
 async function requireAuth() {
   const store = await cookies()
@@ -16,6 +17,9 @@ export async function GET(
 ) {
   if (!(await requireAuth())) {
     return NextResponse.json({ error: 'Неоторизиран' }, { status: 401 })
+  }
+  if (JOURNAL_RETIRED) {
+    return NextResponse.json({ error: JOURNAL_RETIRED_MESSAGE }, { status: 503 })
   }
   const { slug } = await params
   try {
@@ -32,6 +36,9 @@ export async function PUT(
   if (!(await requireAuth())) {
     return NextResponse.json({ error: 'Неоторизиран' }, { status: 401 })
   }
+  if (JOURNAL_RETIRED) {
+    return NextResponse.json({ error: JOURNAL_RETIRED_MESSAGE }, { status: 503 })
+  }
   const { slug } = await params
   const body = await req.json()
   const { slug: _s, ...rest } = body
@@ -46,6 +53,9 @@ export async function DELETE(
 ) {
   if (!(await requireAuth())) {
     return NextResponse.json({ error: 'Неоторизиран' }, { status: 401 })
+  }
+  if (JOURNAL_RETIRED) {
+    return NextResponse.json({ error: JOURNAL_RETIRED_MESSAGE }, { status: 503 })
   }
   const { slug } = await params
   await deletePost(slug)

@@ -7,6 +7,7 @@ import FadeIn from "@/components/FadeIn";
 import HeroCanvas from "@/components/HeroCanvas";
 import HeroSection from "@/components/HeroSection";
 import { getPublishedPosts } from "@/lib/posts";
+import { JOURNAL_RETIRED } from "@/lib/journal-status";
 import {
   MoonIcon,
   RoseIcon,
@@ -161,17 +162,19 @@ export default async function Home() {
             className="flex flex-wrap justify-center gap-4 pt-2"
             style={{ animation: "heroEntrance 0.9s 0.7s cubic-bezier(0.16,1,0.3,1) both" }}
           >
-            <Link
-              href="/journal"
-              className="group relative overflow-hidden px-9 py-3.5 rounded-full text-[11px] tracking-widest uppercase font-semibold transition-all duration-400 hover:scale-105"
-              style={{
-                background: "linear-gradient(135deg, #e07838, #c86020)",
-                color: "#fff",
-                boxShadow: "0 4px 24px rgba(224,120,56,0.4)",
-              }}
-            >
-              Прочети дневника
-            </Link>
+            {!JOURNAL_RETIRED && (
+              <Link
+                href="/journal"
+                className="group relative overflow-hidden px-9 py-3.5 rounded-full text-[11px] tracking-widest uppercase font-semibold transition-all duration-400 hover:scale-105"
+                style={{
+                  background: "linear-gradient(135deg, #e07838, #c86020)",
+                  color: "#fff",
+                  boxShadow: "0 4px 24px rgba(224,120,56,0.4)",
+                }}
+              >
+                Прочети дневника
+              </Link>
+            )}
             <Link
               href="/about"
               className="px-9 py-3.5 rounded-full text-[11px] tracking-widest uppercase font-semibold transition-all duration-400 hover:scale-105"
@@ -199,43 +202,45 @@ export default async function Home() {
       </div>
 
       {/* ── Категории ───────────────────────────────────────── */}
-      <section className="max-w-5xl mx-auto px-6 py-20">
-        <FadeIn>
-          <div className="divider mb-12">
-            <span className="text-xs tracking-[0.3em] uppercase text-[var(--gold)] font-semibold">
-              Изследвай
-            </span>
-          </div>
-        </FadeIn>
+      {!JOURNAL_RETIRED && (
+        <section className="max-w-5xl mx-auto px-6 py-20">
+          <FadeIn>
+            <div className="divider mb-12">
+              <span className="text-xs tracking-[0.3em] uppercase text-[var(--gold)] font-semibold">
+                Изследвай
+              </span>
+            </div>
+          </FadeIn>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-          {categories.map(({ label, desc, Icon, color, iconColor, href }, i) => (
-            <FadeIn key={label} delay={i * 80}>
-              <Link
-                href={href}
-                className="bloom-card rounded-2xl p-6 flex flex-col items-center gap-4 border border-[var(--rose)]/50 hover:border-[var(--gold)] transition-colors duration-300 group h-full"
-                style={{ background: color }}
-              >
-                <div
-                  className="w-14 h-14 flex items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110"
-                  style={{ background: "rgba(255,255,255,0.45)" }}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+            {categories.map(({ label, desc, Icon, color, iconColor, href }, i) => (
+              <FadeIn key={label} delay={i * 80}>
+                <Link
+                  href={href}
+                  className="bloom-card rounded-2xl p-6 flex flex-col items-center gap-4 border border-[var(--rose)]/50 hover:border-[var(--gold)] transition-colors duration-300 group h-full"
+                  style={{ background: color }}
                 >
-                  <Icon className="w-8 h-8" style={{ color: iconColor }} />
-                </div>
-                <span
-                  className="text-sm tracking-widest uppercase text-[var(--ink)] font-semibold text-center"
-                  style={{ letterSpacing: "0.15em" }}
-                >
-                  {label}
-                </span>
-                <p className="text-xs text-[var(--ink-mid)] text-center leading-relaxed hidden md:block">
-                  {desc}
-                </p>
-              </Link>
-            </FadeIn>
-          ))}
-        </div>
-      </section>
+                  <div
+                    className="w-14 h-14 flex items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110"
+                    style={{ background: "rgba(255,255,255,0.45)" }}
+                  >
+                    <Icon className="w-8 h-8" style={{ color: iconColor }} />
+                  </div>
+                  <span
+                    className="text-sm tracking-widest uppercase text-[var(--ink)] font-semibold text-center"
+                    style={{ letterSpacing: "0.15em" }}
+                  >
+                    {label}
+                  </span>
+                  <p className="text-xs text-[var(--ink-mid)] text-center leading-relaxed hidden md:block">
+                    {desc}
+                  </p>
+                </Link>
+              </FadeIn>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ── Последни публикации ──────────────────────────────── */}
       {posts.length > 0 && (

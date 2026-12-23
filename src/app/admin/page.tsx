@@ -1,9 +1,12 @@
 import AdminNav from '@/components/admin/AdminNav'
+import JournalRetiredNotice from '@/components/admin/JournalRetiredNotice'
 import { getAllPosts } from '@/lib/posts'
 import { getAllCategories } from '@/lib/categories'
+import { JOURNAL_RETIRED } from '@/lib/journal-status'
 import Link from 'next/link'
 
 export default async function AdminDashboard() {
+  if (JOURNAL_RETIRED) return <JournalRetiredNotice />
   const posts = await getAllPosts()
   const categories = await getAllCategories()
   const published = posts.filter(p => p.published !== false)

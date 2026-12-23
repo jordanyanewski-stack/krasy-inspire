@@ -1,11 +1,14 @@
 export const dynamic = 'force-dynamic'
 
 import AdminNav from '@/components/admin/AdminNav'
+import JournalRetiredNotice from '@/components/admin/JournalRetiredNotice'
 import { getAllPosts } from '@/lib/posts'
 import { getAllCategories } from '@/lib/categories'
+import { JOURNAL_RETIRED } from '@/lib/journal-status'
 import Link from 'next/link'
 
 export default async function AdminPostsPage() {
+  if (JOURNAL_RETIRED) return <JournalRetiredNotice />
   const posts = await getAllPosts()
   const categories = await getAllCategories()
   const catMap = Object.fromEntries(categories.map(c => [c.slug, c.name]))

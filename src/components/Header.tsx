@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { JOURNAL_RETIRED } from "@/lib/journal-status";
 
 const links = [
   { label: "Начало",  href: "/" },
-  { label: "Дневник", href: "/journal" },
+  ...(JOURNAL_RETIRED ? [] : [{ label: "Дневник", href: "/journal" }]),
   { label: "За мен",  href: "/about" },
 ];
 

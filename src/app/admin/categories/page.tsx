@@ -1,11 +1,17 @@
 'use client'
 
 import AdminNav from '@/components/admin/AdminNav'
+import JournalRetiredNotice from '@/components/admin/JournalRetiredNotice'
+import { JOURNAL_RETIRED } from '@/lib/journal-status'
 import { useState, useEffect } from 'react'
 
 type Category = { slug: string; name: string }
 
 export default function CategoriesPage() {
+  return JOURNAL_RETIRED ? <JournalRetiredNotice /> : <CategoriesManager />
+}
+
+function CategoriesManager() {
   const [categories, setCategories] = useState<Category[]>([])
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')

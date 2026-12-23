@@ -1,10 +1,13 @@
 import AdminNav from '@/components/admin/AdminNav'
+import JournalRetiredNotice from '@/components/admin/JournalRetiredNotice'
 import PostEditor from '@/components/admin/PostEditor'
 import { getPost } from '@/lib/posts'
 import { getAllCategories } from '@/lib/categories'
+import { JOURNAL_RETIRED } from '@/lib/journal-status'
 import { notFound } from 'next/navigation'
 
 export default async function EditPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  if (JOURNAL_RETIRED) return <JournalRetiredNotice />
   const { slug } = await params
   const categories = await getAllCategories()
 

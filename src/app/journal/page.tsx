@@ -3,14 +3,19 @@ export const dynamic = 'force-dynamic'
 import PostCard from "@/components/PostCard";
 import FadeIn from "@/components/FadeIn";
 import { getPublishedPosts } from "@/lib/posts";
+import { JOURNAL_RETIRED } from "@/lib/journal-status";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Дневник",
-  description: "Размисли за духовност, себелюбие, осъзнатост и мантри.",
-};
+export const metadata: Metadata = JOURNAL_RETIRED
+  ? { title: "Не е намерено" }
+  : {
+      title: "Дневник",
+      description: "Размисли за духовност, себелюбие, осъзнатост и мантри.",
+    };
 
 export default async function JournalPage() {
+  if (JOURNAL_RETIRED) notFound();
   const posts = await getPublishedPosts();
 
   return (
@@ -49,9 +54,6 @@ export default async function JournalPage() {
             style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: "italic" }}
           >
             Историите се събират…
-          </p>
-          <p className="text-sm text-[var(--ink-soft)]">
-            Добави Markdown файлове в <code className="bg-[var(--blush)] px-2 py-0.5 rounded text-[var(--ink)]">content/posts/</code>, за да се появят тук.
           </p>
         </FadeIn>
       ) : (

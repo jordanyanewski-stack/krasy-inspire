@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import FadeIn from "@/components/FadeIn";
+import { JOURNAL_RETIRED } from "@/lib/journal-status";
 
 export const metadata: Metadata = {
   title: "За мен",
@@ -102,12 +103,14 @@ export default function AboutPage() {
             „Когато жената се издига, целият свят омеква около нея."
           </blockquote>
 
-          <Link
-            href="/journal"
-            className="btn-shimmer self-start px-8 py-3 rounded-full text-sm tracking-widest uppercase bg-[var(--ink)] text-[var(--parchment)] hover:scale-105 transition-all duration-300"
-          >
-            Разгледай дневника
-          </Link>
+          {!JOURNAL_RETIRED && (
+            <Link
+              href="/journal"
+              className="btn-shimmer self-start px-8 py-3 rounded-full text-sm tracking-widest uppercase bg-[var(--ink)] text-[var(--parchment)] hover:scale-105 transition-all duration-300"
+            >
+              Разгледай дневника
+            </Link>
+          )}
         </FadeIn>
       </div>
     </div>
